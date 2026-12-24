@@ -9,24 +9,37 @@
 const heroName = document.getElementById('heroName');
 const heroWrap = document.getElementById('heroWrap');
 
+// Breedte van de letters zelf (op mobiel de breedste regel: WITMOND)
+function nameWidth() {
+    const r = document.createRange();
+    r.selectNodeContents(heroName);
+    return r.getBoundingClientRect().width;
+}
+
 function fitName() {
     if (!heroName || !heroWrap) return;
-    const maxW = heroWrap.offsetWidth - 4;
-    let size = 10;
-    heroName.style.fontSize = size + 'px';
-    while (heroName.scrollWidth < maxW * 0.98 && size < 500) {
-        size += 2;
-        heroName.style.fontSize = size + 'px';
+    const maxW = heroName.clientWidth;
+    let lo = 8, hi = 600;
+    for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) / 2;
+        heroName.style.fontSize = mid + 'px';
+        if (nameWidth() <= maxW) lo = mid; else hi = mid;
     }
-    while (heroName.scrollWidth > maxW && size > 1) {
-        size -= 0.5;
-        heroName.style.fontSize = size + 'px';
-    }
+    heroName.style.fontSize = lo + 'px';
+}
+
+// Alleen opnieuw passen als de breedte verandert (niet bij in-/uitklappen adresbalk)
+let _fitW = 0;
+function refit() {
+    if (window.innerWidth === _fitW) return;
+    _fitW = window.innerWidth;
+    fitName();
 }
 
 document.fonts.ready.then(fitName);
-window.addEventListener('resize', fitName);
-fitName();
+window.addEventListener('resize', refit);
+window.addEventListener('orientationchange', () => setTimeout(fitName, 250));
+refit();
 
 
 /* ────────────────────────────────────────────
@@ -219,6 +232,8 @@ window.addEventListener('scroll', () => {
         if (heroName) heroName.style.opacity = Math.max(0, 1 - (sy / vh) * 1.9).toString();
     }
 
+    nav.classList.toggle('scrolled', sy > 40);
+
     if (scrollProg) {
         const total = document.body.scrollHeight - vh;
         scrollProg.style.height = Math.min(100, (sy / total) * 100) + '%';
@@ -297,16 +312,257 @@ document.querySelectorAll('.ri').forEach(el => revealObs.observe(el));
 const projectData = [
     {
         num: '01',
+        title: 'Aviko',
+        meta: 'Webdesign · Figma · 2026',
+        tags: ['Webdesign', 'Figma', 'Live op aviko.nl'],
+        role: 'Webdesigner · Figma',
+        desc: 'Webdesign voor de officiële website van Aviko. In\u00A0Figma ontwierp ik de landingspagina en de promotiepagina voor de Super Crunch kleinverpakkingen. Mijn\u00A0ontwerpen zijn door Aviko gebruikt voor aviko.nl.',
+        heroImage: 'projects/aviko-mockup-neonstrip-clean.jpg',
+        heroPlain: true,
+        liveUrl: 'https://www.aviko.nl',
+        workPlain: true,
+        workImages: ['projects/1-aviko-producten-strip.jpg', 'projects/2-aviko-recepten-strip.jpg', 'projects/3-aviko-over-aviko-strip.jpg', 'projects/4-aviko-altijd-aviko-zoom.jpg', 'projects/aviko-promo-s1-hero-video.jpg', 'projects/aviko-promo-s2-kleinverpakking.jpg', 'projects/aviko-promo-s3-commercial.jpg', 'projects/aviko-promo-s4-frietlovers.jpg', 'projects/aviko-promo-s5-footer.jpg'],
+        workImageLabels: ['Producten', 'Recepten', 'Over Aviko', 'Altijd Aviko & footer', 'Promotiepagina: hero met video', 'Promotiepagina: Super Crunch kleinverpakking', 'Promotiepagina: commercial', 'Promotiepagina: voor grote frietlovers', 'Promotiepagina: footer'],
+        workCenterLast: true,
+        heroLabel: 'Homepage',
+        typography: {
+            name: 'Oswald',
+            specimen: 'Past altijd',
+            fontStack: "'Oswald', 'Arial Narrow', sans-serif",
+            weights: [
+                { label: 'Bold',    value: 700 },
+                { label: 'Medium',  value: 500 },
+                { label: 'Regular', value: 400 }
+            ],
+            body: {
+                name: 'Figtree',
+                usage: 'Bodytekst & navigatie',
+                fontStack: "'Figtree', sans-serif",
+                sample: 'Ontdek de kleinverpakking.',
+                weights: [
+                    { label: 'Regular',  value: 400 },
+                    { label: 'Semibold', value: 600 },
+                    { label: 'Bold',     value: 700 }
+                ]
+            }
+        },
+        colorPalette: [
+            { hex: '#271D76', name: 'Aviko Blue' },
+            { hex: '#0D002F', name: 'Dark Blue' },
+            { hex: '#FFD600', name: 'Aviko Yellow' },
+            { hex: '#FFF3C6', name: 'Butter Yellow' },
+            { hex: '#CBCBFF', name: 'Lilac' },
+            { hex: '#FFFFFF', name: 'White' }
+        ],
+        quote: 'Een goed ontwerp past altijd, net als Aviko.',
+        quoteDesc: 'Ik\u00A0ontwierp binnen de huisstijl van Aviko, met de kleuren, typografie en toon van het merk als basis. Zo voelt elke pagina direct als\u00A0Aviko.',
+        tasks: [
+            {
+                label: 'Landingspagina',
+                desc: 'Ontwerp van de landingspagina van aviko.nl in Figma. De\u00A0campagne \'Past altijd\' vormt de opening, gevolgd door de producten, recepten en het verhaal van Aviko. Het\u00A0ontwerp sluit aan op de huisstijl van Aviko: Aviko Blue, Aviko Yellow, Butter Yellow en Lilac.'
+            },
+            {
+                label: 'Promotie kleinverpakkingen',
+                desc: 'Ontwerp van de promotiepagina voor de nieuwe Super Crunch kleinverpakkingen voor de airfryer. De\u00A0verpakkingen staan centraal, met een duidelijke call-to-action naar het productaanbod.'
+            },
+            {
+                label: 'Live op aviko.nl',
+                desc: 'Mijn\u00A0ontwerpen zijn door Aviko gebruikt voor de officiële website aviko.nl. Ik\u00A0was verantwoordelijk voor het volledige ontwerp, van de eerste opzet tot het uitgewerkte design in Figma.'
+            },
+            {
+                label: 'Samenwerking & feedback',
+                desc: 'Gedurende het project stond ik in nauw contact met Aviko. Ik\u00A0leverde meerdere ontwerpen en varianten aan, ontving daarop gerichte feedback en verwerkte die in nieuwe iteraties. Deze\u00A0cyclus van ontwerpen, terugkoppeling en aanscherpen herhaalde zich tot het eindresultaat volledig aansloot op de wensen van Aviko.'
+            }
+        ],
+        en: {
+            desc: 'Web design for Aviko\'s official website. In\u00A0Figma, I designed the landing page and the promotion page for the Super Crunch small packs. Aviko used my designs for aviko.nl.',
+            quote: 'Good design always fits, just like Aviko.',
+            quoteDesc: 'I\u00A0designed within Aviko\'s brand identity, using the brand\'s colours, typography and tone as the foundation, so every page instantly feels like\u00A0Aviko.',
+            role: 'Web designer · Figma',
+            tasks: [
+                { label: 'Landing page', desc: 'Design of the aviko.nl landing page in Figma. The\u00A0\'Past altijd\' campaign opens the page, followed by the products, recipes and the Aviko story. The\u00A0design follows Aviko\'s brand identity: Aviko Blue, Aviko Yellow, Butter Yellow and Lilac.' },
+                { label: 'Small pack promotion', desc: 'Design of the promotion page for the new Super Crunch small packs for the air fryer. The\u00A0packs take centre stage, with a clear call to action to the product range.' },
+                { label: 'Live on aviko.nl', desc: 'Aviko used my designs for their official website aviko.nl. I\u00A0was responsible for the full design, from the initial layout to the finished design in Figma.' },
+                { label: 'Collaboration & feedback', desc: 'Throughout the project I worked in close contact with Aviko. I\u00A0delivered multiple designs and variations, received focused feedback and incorporated it into new iterations. This\u00A0cycle of designing, reviewing and refining repeated until the final result fully matched Aviko\'s requirements.' }
+            ]
+        }
+    },
+    {
+        num: '02',
+        title: 'Borstkankeronderzoek',
+        meta: 'Toegankelijk & responsive webdesign · 2026',
+        tags: ['Toegankelijkheid', 'Responsive', 'Front-end', 'Rijksoverheid'],
+        role: 'Webdesigner & front-end developer · Figma',
+        desc: 'Een toegankelijke, digitale keuzewand van de Rijksoverheid over het bevolkingsonderzoek borstkanker. Ik\u00A0heb hem ontworpen in Figma en zelf gebouwd: eerst voor de iPad in de wand, daarna responsive voor alle\u00A0devices.',
+        heroImage: 'projects/rivm-g1-start.jpg',
+        heroPlain: true,
+        heroLabel: 'Startpagina · desktop',
+        workPlain: true,
+        workImages: ['projects/rivm-h2-geluid.jpg', 'projects/rivm-h3-ene-kant.jpg', 'projects/rivm-h4-andere-kant.jpg', 'projects/rivm-keuzewand-podium.jpg', 'projects/rivm-s5-staand-start.jpg', 'projects/rivm-s6-staand-geluid.jpg', 'projects/rivm-s7-staand-ene-kant.jpg', 'projects/rivm-s8-staand-andere-kant.jpg'],
+        workImageLabels: ['Desktop: startpagina met geluid', 'Desktop: de ene kant', 'Desktop: de andere kant', 'De keuzewand met iPad', 'iPad staand: startpagina', 'iPad staand: startpagina met geluid', 'iPad staand: de ene kant', 'iPad staand: de andere kant'],
+        typography: {
+            name: 'Rijksoverheid Sans Heading',
+            specimen: 'Wel of niet?',
+            fontStack: "'Rijksoverheid Sans Heading', 'Rijksoverheid Sans', 'Source Sans 3', sans-serif",
+            weights: [
+                { label: 'Regular', value: 400 },
+                { label: 'Italic',  value: 400, style: 'italic' },
+                { label: 'Bold',    value: 700 }
+            ],
+            body: {
+                name: 'Rijksoverheid Sans Text',
+                usage: 'Bodytekst & uitleg',
+                fontStack: "'Rijksoverheid Sans Text', 'Rijksoverheid Sans', 'Source Sans 3', sans-serif",
+                sample: 'Jij beslist of je meedoet of niet.',
+                weights: [
+                    { label: 'Regular', value: 400 },
+                    { label: 'Italic',  value: 400, style: 'italic' },
+                    { label: 'Bold',    value: 700 }
+                ]
+            }
+        },
+        colorPalette: [
+            { hex: '#F9DACD', name: 'Porcelain Blush' },
+            { hex: '#EAB8AA', name: 'Nude Rosé' },
+            { hex: '#D38D82', name: 'Dusty Rose' },
+            { hex: '#C65F55', name: 'Terracotta' },
+            { hex: '#903F2F', name: 'Cognac' },
+            { hex: '#662118', name: 'Espresso' }
+        ],
+        quote: 'Toegankelijkheid is geen extra, het is de basis.',
+        quoteDesc: 'Bij elke keuze vroeg ik me af: kan echt iedereen dit gebruiken? Ook vanuit een rolstoel, en ook als je het scherm niet kunt\u00A0zien.',
+        tasks: [
+            {
+                label: 'De keuzewand',
+                desc: 'Met de keuzewand zet de Rijksoverheid de voor- en nadelen van het bevolkingsonderzoek borstkanker naast elkaar. Bezoekers draaien blokken met veelgestelde vragen en zien zo steeds twee kanten van het verhaal. De\u00A0wand is bedoeld om te informeren, niet om over te halen.'
+            },
+            {
+                label: 'Ontwerp in Figma',
+                desc: 'Ik\u00A0heb alle schermen ontworpen in Figma: de startpagina met negen vragen en per vraag de ene en de andere kant, net als de draaibare blokken van de fysieke wand. Kleuren, typografie en vormen sluiten aan op de keuzewand zelf.'
+            },
+            {
+                label: 'Volledig zelf gebouwd',
+                desc: 'Na\u00A0het ontwerp heb ik de complete website zelf gecodeerd. Bezoekers kiezen een vraag, lezen de ene kant en draaien met \u2018Bekijk de andere kant\u2019 naar de andere kant. Daarnaast heeft de website een taalkeuze en een geluidsoptie die alle teksten voorleest.'
+            },
+            {
+                label: 'Toegankelijk voor iedereen',
+                desc: 'Toegankelijkheid stond bij dit project voorop. De\u00A0website draait op een staande iPad die laag in de keuzewand hangt, zodat mensen in een rolstoel er goed bij kunnen. Zij doorlopen op de iPad precies dezelfde vragen en antwoorden als op de wand. Voor mensen die blind of slechtziend zijn is alles voorleesbaar: alle teksten zijn ingesproken en met één tik af te spelen.'
+            },
+            {
+                label: 'Landelijk ingezet',
+                desc: 'Ik\u00A0heb de website opgeleverd aan de Rijksoverheid, die de keuzewand met de iPad vervolgens door het hele land heeft ingezet, onder meer in Landgraaf, Enschede en Bergen op Zoom.'
+            },
+            {
+                label: 'Van iPad naar alle devices',
+                desc: 'De\u00A0website is eerst ontworpen voor de staande iPad in de keuzewand. Daarna heb ik hem volledig responsive gemaakt voor alle devices, van telefoon en tablet tot desktop, zodat hij ook op de website van de Rijksoverheid kan komen.'
+            }
+        ],
+        en: {
+            desc: 'An accessible, digital decision wall for the Dutch government about breast cancer screening. I\u00A0designed it in Figma and built it myself: first for the iPad in the wall, then responsive for all\u00A0devices.',
+            quote: 'Accessibility isn\'t an extra, it\'s the foundation.',
+            quoteDesc: 'With every choice I asked myself: can truly everyone use this? From a wheelchair too, and even if you can\'t see the\u00A0screen.',
+            role: 'Web designer & front-end developer · Figma',
+            tasks: [
+                { label: 'The decision wall', desc: 'With the decision wall, the Dutch government sets out the pros and cons of breast cancer screening side by side. Visitors turn blocks with frequently asked questions and see two sides of the story each time. The\u00A0wall is meant to inform, not to persuade.' },
+                { label: 'Design in Figma', desc: 'I\u00A0designed every screen in Figma: the home page with nine questions and, for each question, one side and the other, just like the rotating blocks of the physical wall. Colours, typography and shapes match the wall itself.' },
+                { label: 'Fully built by me', desc: 'After the design, I\u00A0coded the complete website myself. Visitors choose a question, read one side and turn to the other with \u2018See the other side\u2019. The\u00A0website also offers a language choice and a sound option that reads all text aloud.' },
+                { label: 'Accessible to everyone', desc: 'Accessibility came first in this project. The\u00A0website runs on a portrait iPad that hangs low in the decision wall, so wheelchair users can easily reach it. They go through exactly the same questions and answers on the iPad as on the wall. For people who are blind or visually impaired, everything can be read aloud: all text has been voiced and plays with a single tap.' },
+                { label: 'Used nationwide', desc: 'I\u00A0delivered the website to the Dutch government, which then used the decision wall with the iPad across the country, including in Landgraaf, Enschede and Bergen op Zoom.' },
+                { label: 'From iPad to every device', desc: 'The\u00A0website was first designed for the portrait iPad in the decision wall. I\u00A0then made it fully responsive for every device, from phone and tablet to desktop, so it can also be published on the Dutch government\'s website.' }
+            ]
+        }
+    },
+    {
+        num: '03',
+        title: 'Écht Gezellig',
+        meta: 'Webdesign · Co-design & feedback · 2026',
+        tags: ['Webdesign', 'Co-design', 'Design feedback', 'Horeca'],
+        role: 'Webdesigner · co-design & feedback',
+        desc: 'Website voor Écht Gezellig, de campagne van KHN, CNV en De\u00A0Horecabond voor een veilige horeca. Mijn\u00A0ontwerpen zijn deels overgenomen en ik\u00A0gaf feedback vóór de\u00A0livegang.',
+        heroImage: 'projects/echt-gezellig-hero3.jpg',
+        heroPlain: true,
+        heroLabel: 'Homepage',
+        liveUrl: 'https://www.echt-gezellig.nl/nl',
+        workPlain: true,
+        workImages: ['projects/eg-d1-campagne.jpg', 'projects/eg-a4-gedragscode.jpg', 'projects/eg-b3-regels.jpg', 'projects/eg-b4-einde.jpg', 'projects/eg-b5-kaart.jpg', 'projects/eg-a3-provincie.jpg', 'projects/eg-a6-meedoen.jpg'],
+        workImageLabels: ['Campagnebeeld', 'Gedragscode', 'Gedragscode: de afspraken', 'Gedragscode: de laatste afspraken', 'Écht Gezellig in kaart', 'Horecazaken per provincie', 'Ook meedoen? & footer'],
+        workCenterLast: true,
+        typography: {
+            name: 'Open Sans',
+            specimen: 'Écht gezellig',
+            fontStack: "'Open Sans', sans-serif",
+            weights: [
+                { label: 'Bold',     value: 700 },
+                { label: 'Semibold', value: 600 },
+                { label: 'Regular',  value: 400 }
+            ],
+            body: {
+                name: 'Open Sans',
+                usage: 'Bodytekst & gedragscode',
+                fontStack: "'Open Sans', sans-serif",
+                sample: 'We laten elkaar uitpraten.',
+                weights: [
+                    { label: 'Regular',  value: 400 },
+                    { label: 'Italic',   value: 400, style: 'italic' },
+                    { label: 'Semibold', value: 600 }
+                ]
+            }
+        },
+        colorPalette: [
+            { hex: '#5C1015', name: 'Bordeaux' },
+            { hex: '#870612', name: 'Cherry Wine' },
+            { hex: '#FF4938', name: 'Coral Spark' },
+            { hex: '#F0E6CB', name: 'Warm Linen' },
+            { hex: '#FFFFD6', name: 'Vanilla Cream' },
+            { hex: '#ECECEC', name: 'Tile Grey' }
+        ],
+        quote: 'Gezelligheid begint bij je veilig voelen.',
+        quoteDesc: 'Een\u00A0serieus onderwerp, verteld in een warme en herkenbare stijl. Bij elk element vroeg ik me af: voelt iedereen zich hier welkom, gasten én\u00A0personeel?',
+        tasks: [
+            {
+                label: 'De campagne',
+                desc: 'Écht Gezellig is een initiatief van KHN, CNV en De\u00A0Horecabond, onderdeel van de landelijke aanpak van grensoverschrijdend gedrag in de horeca. Bijna één op de vijf horecamedewerkers krijgt te maken met ongewenst gedrag. Zaken die meedoen, onderschrijven een gedragscode en zijn te herkennen aan de sticker op de\u00A0deur.'
+            },
+            {
+                label: 'Meeontwerpen',
+                desc: 'Ik\u00A0mocht meehelpen met het ontwerpen van de website. Binnen de campagnestijl van bordeauxrood, crème en koraal met handgeschreven accenten werkte ik schermen uit, zoals een kaart met deelnemende horecazaken en de gedragscode als bonnetjes op een\u00A0tegelwand.'
+            },
+            {
+                label: 'Elementen overgenomen',
+                desc: 'Ik\u00A0heb niet de officiële ontwerpen gemaakt, maar een deel van mijn ontwerpelementen is wel overgenomen in de website die nu live\u00A0staat.'
+            },
+            {
+                label: 'Feedback vóór livegang',
+                desc: 'Voordat de officiële website live ging, heb ik feedback gegeven op de definitieve ontwerpen. Zo\u00A0droeg ik ook in de laatste fase bij aan het\u00A0eindresultaat.'
+            }
+        ],
+        en: {
+            desc: 'Website for Écht Gezellig, the campaign by KHN, CNV and De\u00A0Horecabond for a safe hospitality industry. Parts of my designs were adopted and I\u00A0gave feedback before\u00A0launch.',
+            quote: 'Good times start with feeling safe.',
+            quoteDesc: 'A\u00A0serious subject, told in a warm and familiar style. With every element I asked myself: does everyone feel welcome here, guests and\u00A0staff\u00A0alike?',
+            role: 'Web designer · co-design & feedback',
+            tasks: [
+                { label: 'The campaign', desc: 'Écht Gezellig is an initiative by KHN, CNV and De\u00A0Horecabond, part of the national approach to transgressive behaviour in the Dutch hospitality industry. Nearly one in five hospitality workers experiences unwanted behaviour. Venues that take part sign a code of conduct and can be recognised by the sticker on the\u00A0door.' },
+                { label: 'Co-designing', desc: 'I\u00A0was given the chance to help design the website. Within the campaign style of burgundy, cream and coral with hand-lettered accents, I\u00A0worked out screens such as a map of participating venues and the code of conduct as receipts on a tiled\u00A0wall.' },
+                { label: 'Elements adopted', desc: 'I\u00A0did not create the official designs, but some of my design elements were adopted in the website that is now\u00A0live.' },
+                { label: 'Feedback before launch', desc: 'Before the official website went live, I\u00A0gave feedback on the final designs, contributing to the end result in the final phase as\u00A0well.' }
+            ]
+        }
+    },
+    {
+        num: '04',
         title: 'Morning Brew',
         meta: 'UI Design · Figma · 2026',
         tags: ['UI Design', 'Figma', '2026'],
         role: 'UI Designer · Figma',
-        desc: 'Een conceptuele website voor koffieshop The Morning Brew, ontworpen voor persona Mark. Ik ontwierp de volledige UI in Figma: van visuele identiteit tot klikbaar prototype, met een landingspagina en een persoonlijk dashboard.',
-        heroImage: 'projects/brew-1.png',
-        workImages: ['projects/eindschermg.png', 'projects/dashboard.png'],
-        workImageLabels: ['Landing Page', 'Dashboard'],
-        workImageAspects: ['4/5', null],
-        workImageCovers:  [true, false],
+        desc: 'Een conceptuele website voor koffieshop The Morning Brew, ontworpen voor persona Mark. In\u00A0Figma ontwierp ik de volledige UI, van visuele identiteit tot klikbaar\u00A0prototype.',
+        titleFit: true,
+        heroImage: 'projects/brew-hero.jpg',
+        heroPlain: true,
+        heroLabel: 'Landingspagina',
+        workPlain: true,
+        workImages: ['projects/brew-a1-favorieten.jpg', 'projects/brew-a2-verhaal.jpg', 'projects/brew-a3-footer.jpg', 'projects/brew-a4-dashboard.jpg'],
+        workImageLabels: ['Jouw favorieten', 'Productdetail & ons verhaal', 'Ons verhaal & footer', 'Dashboard in nachtmodus'],
         typography: {
             name: 'Unigeo64',
             specimen: 'Golden Roast',
@@ -353,7 +609,7 @@ const projectData = [
         quote: 'Kleur is geen decoratie, het is communicatie.',
         quoteDesc: 'Bij elke keuze vroeg ik me af: wat voelt de gebruiker bij deze kleur? Niet wat ziet hij, maar wat voelt hij.',
         en: {
-            desc: 'A conceptual website for coffee shop The Morning Brew, designed for persona Mark. I designed the full UI in Figma: from visual identity to clickable prototype, with a landing page and a personal dashboard.',
+            desc: 'A conceptual website for coffee shop The Morning Brew, designed for persona Mark. In\u00A0Figma, I designed the full UI, from visual identity to clickable\u00A0prototype.',
             role: 'UI Designer · Figma',
             tasks: [
                 { label: 'Persona & visual identity', desc: 'Mark is 34, values quality and doesn\'t go for the cheapest coffee. I created a visual identity to match: cream, dark green and a touch of mauve pink. The interface feels premium but not overdone. Glassmorphism cards over atmospheric product photos reinforce that sense of quality.' },
@@ -366,77 +622,25 @@ const projectData = [
         }
     },
     {
-        num: '02',
-        title: 'House of Horror',
-        meta: 'Game Design · Unity · 2024',
-        tags: ['Game Design', 'Unity', 'Canva', '2024'],
-        role: 'Concept & Gamedesign · Unity, Adobe XD, Canva',
-        desc: 'Een multiplayer horror-escape game voor een zelfbedachte CMD-community. Eén speler ontsnapt via een laptop uit een spookhuis, terwijl de rest van de groep via een app de zombies bestuurt die hem moeten tegenhouden.',
-        heroImage: 'projects/houseofhorror.png',
-        constrainGrid: true,
-        workVideo: 'projects/houseofhorror-web.mp4',
-        workImages: ['projects/app-2.png', 'projects/game-1.png', 'projects/game-2.png'],
-        workImageFits: ['cover', null, null],
-        workImagePositions: ['center center', null, null],
-        figmaUrl: 'https://canva.link/s2nfrkf5jhf1bfz',
-        protoLabel: 'Bekijk posters',
-        boothImage: 'projects/horrorkraampje.jpg',
-        boothCaption: 'Op de CMD Community Expo bouwden we ons eigen horrorkraampje: bezoekers speelden de game live achter de laptop, terwijl de rest meekeek op het scherm. Met een Scream-masker, een mysterieuze "durf je je hand erin te steken"-doos en horror-snoep creëerden we precies de sfeer waar de community om draait. Het mooiste moment was zien hoe mensen die elkaar niet kenden samen om de laptop stonden te gillen en te lachen.',
-        tasks: [
-            {
-                label: 'Concept & doelgroep',
-                desc: 'Ik deed onderzoek naar horror als genre en de community eromheen. Via interviews en een empathy map sprak ik met verschillende horrorliefhebbers om te begrijpen wat hen aanspreekt. Mijn eerste idee was een VR-horrorervaring, maar uit feedback bleek dat te complex voor een grote groep. Ik koos uiteindelijk voor een game die iedereen gewoon achter een laptop kan spelen, zonder gedoe.'
-            },
-            {
-                label: 'De game bouwen in Unity',
-                desc: 'Het horrorhuis zelf bouwde ik in Unity. De speler moet door het huis lopen, een sleutel vinden en ontsnappen voordat de zombies hem pakken. Het was pas de tweede keer dat ik met Unity werkte. Ik gebruikte tutorials, vroeg hulp aan de docent en daagde mezelf uit door extra interactie toe te voegen, zoals het zelf kunnen oppakken van de sleutel in plaats van een simpele trigger-zone.'
-            },
-            {
-                label: 'Companion app in Adobe XD',
-                desc: 'Om het spel écht spannend te maken ontwierp ik een companion app in Adobe XD. Andere spelers besturen via hun telefoon zombies die de hoofdspeler in het huis proberen te stoppen. Ik voegde ook een hartslagmeter toe: wie de laagste hartslag had tijdens het spelen, won. Samen met een zelfgemaakt Snapchat-filter zorgde dit voor een complete, interactieve spelervaring.'
-            },
-            {
-                label: 'Promotiemateriaal in Canva & expo',
-                desc: 'Voor de promotie ontwierp ik in Canva een A3-conceptposter, een promofilmpje en social content om de community te introduceren. Op de CMD Community Expo speelden bezoekers de game live tegen elkaar. Wat ik leerde: ik was soms zo druk met bouwen dat ik vergat de doelgroep actief te blijven bevragen. Aannames doen is makkelijk, maar blijven vragen stellen levert altijd meer op.'
-            }
-        ],
-        quote: 'Angst voelt minder eng als je hem samen deelt.',
-        quoteDesc: 'Of je nou sociaal bent of niet: door samen de zombies te slim af te zijn, leer je een community zonder dat je het doorhebt beter kennen.',
-        en: {
-            desc: 'A multiplayer horror escape game for a self-conceived CMD community. One player escapes from a haunted house via a laptop, while the rest of the group controls zombies via an app to stop them.',
-            role: 'Concept & Game Design · Unity, Adobe XD, Canva',
-            boothCaption: 'At the CMD Community Expo we built our own horror booth: visitors played the game live behind the laptop while the rest watched on screen. With a Scream mask, a mysterious "dare to put your hand in" box and horror candy, we created exactly the atmosphere the community is about. The best moment was seeing people who didn\'t know each other standing around the laptop screaming and laughing together.',
-            tasks: [
-                { label: 'Concept & target group', desc: 'I researched horror as a genre and the community around it. Through interviews and an empathy map I spoke with different horror fans to understand what appeals to them. My first idea was a VR horror experience, but feedback showed it was too complex for a large group. I ended up going with a game anyone can simply play on a laptop, no hassle.' },
-                { label: 'Building the game in Unity', desc: 'I built the haunted house itself in Unity. The player walks through the house, finds a key and has to escape before the zombies catch them. It was only my second time working with Unity. I used tutorials, asked my teacher for help and challenged myself by adding extra interaction, like actually being able to pick up the key instead of using a simple trigger zone.' },
-                { label: 'Companion app in Adobe XD', desc: 'To make the game truly exciting I designed a companion app in Adobe XD. Other players use their phone to control zombies that try to stop the main player in the house. I also added a heart rate monitor: whoever had the lowest heart rate while playing, won. Together with a self-made Snapchat filter, this created a complete, interactive game experience.' },
-                { label: 'Promo materials in Canva & expo', desc: 'For the promotion I designed an A3 concept poster, a promo video and social content in Canva to introduce the community. At the CMD Community Expo, visitors played the game live against each other. What I learned: I was sometimes so busy building that I forgot to keep actively asking the target group questions. Making assumptions is easy, but keep asking. It always gets you further.' }
-            ],
-            quote: 'Fear feels less scary when you share it together.',
-            quoteDesc: 'Whether you\'re social or not: by outsmarting the zombies together, you get to know a community better without even realizing it.'
-        },
-        colorPalette: [
-            { hex: '#0D0D0D', name: 'Duisternis' },
-            { hex: '#B41B1B', name: 'Bloedrood'  },
-            { hex: '#9E9E9E', name: 'Betongrijs' },
-            { hex: '#4A2C1A', name: 'Verrot Hout' }
-        ]
-    },
-    {
-        num: '03',
+        num: '05',
         title: 'Infinite Scroll',
         meta: 'Webdesign · 2026',
         tags: [],
         role: 'Designer & Developer · Figma, HTML / CSS / JS',
-        desc: 'Je weet dat je moet stoppen. Toch scroll je door. Een website die social media verslaving niet uitlegt maar laat voelen.',
-        heroImage: 'projects/greep2.png',
-        mockupType: 'phone',
+        desc: 'Je weet dat je moet stoppen, toch scroll je door. Die greep van social media maakte ik voelbaar in een website die ik in Figma ontwierp en zelf bouwde, op basis van onderzoek, nieuwsartikelen en eigen\u00A0ervaring.',
+        titleFit: true,
+        heroImage: 'projects/greep-hero2.jpg',
+        heroPlain: true,
+        heroLabel: 'De overload, de startpagina en het eindscherm',
         liveUrl: 'https://bashva.github.io/socialmediaverslaving/',
-        workImages: ['projects/degreep-1.png', 'projects/degreep-3.png', 'projects/degreep-6.png'],
+        workPlain: true,
+        workImages: ['projects/greep-d01-start.jpg', 'projects/greep-a01-intro.jpg', 'projects/greep-d03-feed.jpg', 'projects/greep-b03-gokautomaat.jpg', 'projects/greep-d05-waarschuwing.jpg', 'projects/greep-c05-overload.jpg', 'projects/greep-d07-niet-alleen.jpg', 'projects/greep-d08-einde.jpg'],
+        workImageLabels: ['Startpagina', 'Het persoonlijke verhaal', 'Start van de feed', 'Waarom je niet kunt stoppen', 'Laatste waarschuwing', 'Overload', 'Je bent niet alleen', 'Verbinding verbroken'],
+        workCenterLast: true,
         tasks: [
             {
                 label: 'Concept & onderzoek',
-                desc: 'Ik koos dit onderwerp omdat ik het zelf herken: \'s avonds scrollen en opeens is er een uur voorbij. Als basis gebruikte ik onderzoek over smartphoneverslaving en de technieken die sociale media platforms bewust inzetten. Ik werkte drie kleurpaletten uit en koos voor een donkere digitale sfeer die past bij dat gevoel van \'s nachts eindeloos door een feed gaan.'
+                desc: 'Ik koos dit onderwerp omdat ik het zelf herken: \'s avonds scrollen en opeens is er een uur voorbij. Als basis gebruikte ik onderzoek over smartphoneverslaving, nieuwsartikelen over de technieken die sociale media platforms bewust inzetten en mijn eigen ervaringen. Ik werkte drie kleurpaletten uit en koos voor een donkere digitale sfeer die past bij dat gevoel van \'s nachts eindeloos door een feed gaan.'
             },
             {
                 label: 'Visueel ontwerp in Figma',
@@ -454,10 +658,10 @@ const projectData = [
         quote: 'Jij denkt dat je scrollt, maar de interface stuurt jou.',
         quoteDesc: 'Dit project liet me zien hoe krachtig en gevaarlijk design kan zijn. De technieken die apps verslavend maken, kon ik zelf inbouwen.',
         en: {
-            desc: 'You know you should stop. Yet you keep scrolling. A website that doesn\'t explain social media addiction. It makes you feel it.',
+            desc: 'You know you should stop, yet you keep scrolling. I made that grip of social media tangible in a website I designed in Figma and built myself, based on research, news articles and my own\u00A0experience.',
             role: 'Designer & Developer · Figma, HTML / CSS / JS',
             tasks: [
-                { label: 'Concept & research', desc: 'I chose this topic because I recognize it myself: scrolling in the evening and suddenly an hour has passed. As a foundation I used research on smartphone addiction and the techniques social media platforms deliberately deploy. I worked out three color palettes and chose a dark digital atmosphere that fits that feeling of endlessly scrolling through a feed at night.' },
+                { label: 'Concept & research', desc: 'I chose this topic because I recognize it myself: scrolling in the evening and suddenly an hour has passed. As a foundation I used research on smartphone addiction, news articles on the techniques social media platforms deliberately deploy, and my own experiences. I worked out three color palettes and chose a dark digital atmosphere that fits that feeling of endlessly scrolling through a feed at night.' },
                 { label: 'Visual design in Figma', desc: 'In Figma I designed five visual phases that make the escalation of scrolling felt: rest, scrolling, addiction, chaos and overload. Each phase has its own color palette and atmosphere that grows increasingly busy and restless. Dark backgrounds with purple and pink accents reference screen light and notifications in the dark.' },
                 { label: 'Development', desc: 'I built the entire website in HTML, CSS and JavaScript. The feed starts calm: regular posts, normal speed. The longer you scroll, the more likes, notifications and content appear without you asking for it. Timing functions in JavaScript let animations gradually become faster and more intense. The transition is subtle enough that you don\'t see it coming.' },
                 { label: 'Publication & reflection', desc: 'The website is live on GitHub Pages. During test sessions, users experienced the transition to chaos earlier than I expected. That was exactly the goal. This project showed me how deliberately and dangerously design can be used. The techniques that make large apps addictive are no secret. I could build them myself.' }
@@ -482,19 +686,24 @@ const projectData = [
         },
     },
     {
-        num: '04',
+        num: '06',
         title: 'Boekenzoeker',
         meta: 'UI Design · Adobe XD · 2024',
         tags: ['UI Design', 'Adobe XD', '2024'],
         role: 'Visual Interface Design · Adobe XD',
-        desc: 'Een iPad-kiosk app voor de schoolbibliotheek van de Gemeente Amsterdam. Leerlingen van 12 tot 15 jaar vinden snel een boek dat bij ze past door een paar voorkeuren in te stellen, en zetten geschikte titels op een verlanglijst die ze kunnen mailen.',
-        heroImage: 'projects/boekensite.jpg',
-        workVideo: 'projects/boekenzoeker-web.mp4',
-        workImages: ['projects/boekenlijst.png', 'projects/boekinfo.png', 'projects/sorterenboeken.png'],
+        desc: 'In opdracht van de Gemeente Amsterdam ontwierpen we vanuit school een iPad-kiosk voor de schoolbieb. Leerlingen van 12 tot 15 jaar vinden snel een passend boek en mailen hun\u00A0verlanglijst.',
+        heroImage: 'projects/boek-mock-start.jpg',
+        heroPlain: true,
+        heroLabel: 'Startscherm',
+        workPlain: true,
+        workImages: ['projects/boek-a1-start.jpg', 'projects/boek-a2-boekenlijst.jpg', 'projects/boek-a3-boekinfo.jpg', 'projects/boek-a4-verlanglijst.jpg'],
+        workImageLabels: ['Startscherm', 'Boekenlijst', 'Boekinfo', 'Verlanglijstje'],
+        workVideoMock: { frame: 'projects/boek-mock-start.jpg', src: 'projects/boekenzoeker-web.mp4', label: 'Het prototype in actie' },
+        workCenterLast: true,
         tasks: [
             {
                 label: 'Opdracht & doelgroep',
-                desc: 'De opdracht was een zoekinterface ontwerpen voor de schoolbieb, bedoeld voor leerlingen van klas 1 tot 3. De app draait op een vaste iPad bij de ingang. Mijn vertrekpunt was: hoe maak je zoeken naar een boek zo laagdrempelig dat je er nauwelijks over hoeft na te denken? Geen zoekbalk vol typen, maar gewoon een paar keuzes tikken en een persoonlijk lijstje krijgen.'
+                desc: 'Vanuit school kregen we van de Gemeente Amsterdam de opdracht om een zoekinterface te ontwerpen voor de schoolbieb, bedoeld voor leerlingen van klas 1 tot 3. De app draait op een vaste iPad bij de ingang. Mijn vertrekpunt was: hoe maak je zoeken naar een boek zo laagdrempelig dat je er nauwelijks over hoeft na te denken? Geen zoekbalk vol typen, maar gewoon een paar keuzes tikken en een persoonlijk lijstje krijgen.'
             },
             {
                 label: 'Visuele stijl & substijl',
@@ -512,10 +721,10 @@ const projectData = [
         quote: 'Goed design vraagt geen uitleg.',
         quoteDesc: 'Een kiosk heeft geen handleiding. Als een leerling bij de ingang van de bieb staat en het niet meteen snapt, haakt hij af. Dat dwong me om elk scherm zo helder mogelijk te maken.',
         en: {
-            desc: 'An iPad kiosk app for the school library of the Municipality of Amsterdam. Students aged 12 to 15 quickly find a book that suits them by setting a few preferences, and add suitable titles to a wish list they can email.',
+            desc: 'Commissioned by the Municipality of Amsterdam, we designed an iPad kiosk for the school library as a school project. Students aged 12 to 15 pick a few preferences, find a fitting book and email their wish\u00A0list.',
             role: 'Visual Interface Design · Adobe XD',
             tasks: [
-                { label: 'Assignment & target group', desc: 'The assignment was to design a search interface for the school library, aimed at students in years 1 to 3. The app runs on a fixed iPad at the entrance. My starting point: how do you make finding a book so accessible that you barely have to think about it? No typing in a search bar, just tap a few choices and get a personal list.' },
+                { label: 'Assignment & target group', desc: 'Through our school, the Municipality of Amsterdam asked us to design a search interface for the school library, aimed at students in years 1 to 3. The app runs on a fixed iPad at the entrance. My starting point: how do you make finding a book so accessible that you barely have to think about it? No typing in a search bar, just tap a few choices and get a personal list.' },
                 { label: 'Visual style & sub-style', desc: 'I worked within the Municipality of Amsterdam\'s brand identity but developed my own sub-style that appeals to the target group. Playful illustrations, bright colors and a guide character give the app a friendly and inviting character. Every color and typeface choice was deliberate: recognizable enough for the municipality, attractive enough for a 13-year-old.' },
                 { label: 'Screen designs', desc: 'I designed the full flow in Adobe XD: from choosing book type (e-book, physical book, audiobook) and setting preferences, to a sorted results list with book covers, a detail page per book and a wish list you can email. Every screen had to be independently understandable since there\'s no instruction at the kiosk.' },
                 { label: 'Prototype & presentation', desc: 'The end result is a fully clickable prototype in Adobe XD covering the entire user flow. During the assessment I presented my screen designs and stylistic choices via a style sheet and an interaction demo. This project taught me how to build a functional and visual design simultaneously without either falling behind.' }
@@ -579,6 +788,70 @@ function makeBrowserFrame(imgSrc, cssClass, aspect, cover, fit, position) {
     </div>`;
 }
 
+function makeLaptopVideoTile(vm) {
+    return `<div class="po-work-tile po-vmock-tile">
+        <div class="po-vmock">
+            <img class="po-work-plain" src="${vm.frame}" alt="Laptop-mockup" loading="lazy">
+            <div class="po-vmock-screen">
+                <video class="po-vmock-video" src="${vm.src}" muted loop playsinline preload="metadata" aria-label="${vm.label || 'Video van het prototype'}"></video>
+                <span class="po-vmock-notch"></span>
+                <span class="po-vmock-play" aria-hidden="true"></span>
+                <div class="po-vmock-bar">
+                    <button class="po-vmock-btn" type="button" aria-label="Afspelen of pauzeren"></button>
+                    <input class="po-vmock-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Tijdlijn van de video">
+                    <span class="po-vmock-time">0:00 / 0:00</span>
+                </div>
+            </div>
+        </div>
+        ${vm.label ? `<p class="po-work-label">${vm.label}</p>` : ''}
+    </div>`;
+}
+
+function initLaptopVideos(root) {
+    const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    root.querySelectorAll('.po-vmock-screen').forEach(scr => {
+        const v = scr.querySelector('video');
+        const bar = scr.querySelector('.po-vmock-bar');
+        const btn = scr.querySelector('.po-vmock-btn');
+        const seek = scr.querySelector('.po-vmock-seek');
+        const time = scr.querySelector('.po-vmock-time');
+        let userPaused = false, dragging = false, hideT;
+        const sync = () => scr.classList.toggle('is-paused', v.paused);
+        const paint = () => {
+            const d = v.duration || 0, c = v.currentTime || 0;
+            if (!dragging) seek.value = d ? Math.round(c / d * 1000) : 0;
+            seek.style.setProperty('--p', (seek.value / 10) + '%');
+            time.textContent = fmt(dragging && d ? seek.value / 1000 * d : c) + ' / ' + fmt(d);
+        };
+        const toggle = () => {
+            if (v.paused) { userPaused = false; v.play().catch(() => {}); }
+            else { userPaused = true; v.pause(); }
+        };
+        const wake = () => {
+            scr.classList.add('show-bar'); clearTimeout(hideT);
+            hideT = setTimeout(() => scr.classList.remove('show-bar'), 2500);
+        };
+        v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+        ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked'].forEach(ev => v.addEventListener(ev, paint));
+        scr.addEventListener('click', e => { if (!bar.contains(e.target)) toggle(); wake(); });
+        scr.addEventListener('mousemove', wake);
+        scr.addEventListener('touchstart', wake, { passive: true });
+        btn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+        const seekTo = () => { if (v.duration) v.currentTime = seek.value / 1000 * v.duration; };
+        seek.addEventListener('input', () => { dragging = true; seekTo(); paint(); wake(); });
+        seek.addEventListener('change', () => { dragging = false; seekTo(); paint(); });
+        seek.addEventListener('click', e => e.stopPropagation());
+        bar.addEventListener('click', e => e.stopPropagation());
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(es => es.forEach(e => {
+                if (e.isIntersecting && !userPaused) v.play().catch(() => {});
+                else if (!e.isIntersecting) v.pause();
+            }), { threshold: 0.4 }).observe(scr);
+        }
+        paint();
+    });
+}
+
 function makeBrowserVideoFrame(videoSrc) {
     return `<div class="po-browser po-browser-video">
         <div class="po-bc">
@@ -624,15 +897,19 @@ function openProject(idx) {
     const ghost = document.getElementById('poNumGhost');
     if (ghost) ghost.textContent = p.num;
     poTitle.textContent = p.title;
+    poTitle.classList.toggle('po-title--long', p.title.length > 16 && !p.title.includes(' '));
+    poTitle.classList.toggle('po-title--fit', !!p.titleFit);
     poRole.textContent  = pt(p.role, 'role');
     poDesc.textContent  = pt(p.desc, 'desc');
     if (poMeta) poMeta.textContent = p.meta || '';
 
     if (poHeroR) {
         if (p.heroImage) {
-            poHeroR.innerHTML = p.mockupType === 'phone'
-                ? makePhoneFrame(p.heroImage)
-                : makeBrowserFrame(p.heroImage, '');
+            poHeroR.innerHTML = p.heroPlain
+                ? `<figure class="po-hero-fig"><img class="po-hero-plain" src="${p.heroImage}" alt="${p.title}">${p.heroLabel ? `<figcaption class="po-work-label">${p.heroLabel}</figcaption>` : ''}</figure>`
+                : p.mockupType === 'phone'
+                    ? makePhoneFrame(p.heroImage)
+                    : makeBrowserFrame(p.heroImage, '');
         } else {
             poHeroR.innerHTML = '';
         }
@@ -648,6 +925,8 @@ function openProject(idx) {
     }
 
     if (poTasks) {
+        const procSec = poTasks.closest('.po-process');
+        if (procSec) procSec.style.display = ptasks.length ? '' : 'none';
         poTasks.innerHTML = ptasks.map((t, i) => `
             <div class="po-proc-item">
                 <span class="po-proc-num">0${i + 1}</span>
@@ -658,13 +937,13 @@ function openProject(idx) {
 
     if (poWork && poWorkImgs) {
         const imgs = p.workImages || [];
-        if (imgs.length || p.workVideo || p.boothImage) {
+        if (imgs.length || p.workVideo || p.workVideoMock || p.boothImage) {
             poWork.style.display = '';
             if (p.mockupType === 'phone') {
                 poWorkImgs.className = 'po-work-grid phone-grid';
                 poWorkImgs.innerHTML = imgs.map(src => makeWorkPhoneFrame(src)).join('');
             } else {
-                poWorkImgs.className = p.constrainGrid ? 'po-work-grid constrained' : 'po-work-grid';
+                poWorkImgs.className = (p.constrainGrid ? 'po-work-grid constrained' : 'po-work-grid') + (p.workCenterLast ? ' po-work-grid--center-last' : '');
                 if (p.gridAspect) poWorkImgs.style.setProperty('--grid-aspect', p.gridAspect);
                 else poWorkImgs.style.removeProperty('--grid-aspect');
                 const videoHtml = p.workVideo ? makeBrowserVideoFrame(p.workVideo) : '';
@@ -674,15 +953,20 @@ function openProject(idx) {
                     const cover  = (p.workImageCovers  || [])[i];
                     const fit      = (p.workImageFits      || [])[i];
                     const position = (p.workImagePositions || [])[i];
-                    const frame    = makeBrowserFrame(src, 'po-work-img', aspect, cover, fit, position);
+                    const frame    = p.workPlain
+                        ? `<img class="po-work-plain" src="${src}" alt="${p.title} ${label || ''}" loading="lazy">`
+                        : makeBrowserFrame(src, 'po-work-img', aspect, cover, fit, position);
+                    const wide = (p.workImageWide || [])[i] ? ' po-work-tile--wide' : '';
                     return label
-                        ? `<div class="po-work-tile">${frame}<p class="po-work-label">${label}</p></div>`
+                        ? `<div class="po-work-tile${wide}">${frame}<p class="po-work-label">${label}</p></div>`
                         : frame;
                 }).join('');
                 const expoHtml = p.boothImage
                     ? `<div class="po-work-expo">${makeBrowserFrame(p.boothImage, 'po-work-img')}<p class="po-work-caption">${pt(p.boothCaption || '', 'boothCaption')}</p></div>`
                     : '';
-                poWorkImgs.innerHTML = videoHtml + imgsHtml + expoHtml;
+                const vmockHtml = p.workVideoMock ? makeLaptopVideoTile(p.workVideoMock) : '';
+                poWorkImgs.innerHTML = videoHtml + imgsHtml + vmockHtml + expoHtml;
+                if (p.workVideoMock) initLaptopVideos(poWorkImgs);
             }
         } else {
             poWork.style.display = 'none';
@@ -699,14 +983,14 @@ function openProject(idx) {
                 <div class="po-type-card">
                     <div class="po-type-left">
                         <span class="po-type-name">${t.name}</span>
-                        <div class="po-type-big">${t.specimen}</div>
+                        <div class="po-type-big"${t.fontStack ? ` style="font-family:${t.fontStack}"` : ''}>${t.specimen}</div>
                     </div>
                     <div class="po-type-right">
                         <div class="po-type-scale">
                             ${t.weights.map(w => `
                                 <div class="po-type-scale-row">
                                     <span class="po-type-wlabel">${w.label}</span>
-                                    <span class="po-type-wsample" style="font-weight:${w.value}">${t.specimen}</span>
+                                    <span class="po-type-wsample" style="font-weight:${w.value}${w.style ? `;font-style:${w.style}` : ''}${t.fontStack ? `;font-family:${t.fontStack}` : ''}">${t.specimen}</span>
                                 </div>`).join('')}
                         </div>
                         ${t.tagline ? `<div class="po-type-rule"></div><p class="po-type-tagline">${t.tagline}</p><p class="po-type-desc">${t.desc || ''}</p>` : ''}
@@ -721,7 +1005,7 @@ function openProject(idx) {
                     ${t.body.weights.map(w => `
                         <div class="po-type-body-col">
                             <span class="po-type-wlabel">${w.label}</span>
-                            <span class="po-type-wsample" style="font-weight:${w.value};font-family:${t.body.fontStack}">Premium single origin coffee.</span>
+                            <span class="po-type-wsample" style="font-weight:${w.value}${w.style ? `;font-style:${w.style}` : ''};font-family:${t.body.fontStack}">${t.body.sample || 'Premium single origin coffee.'}</span>
                         </div>`).join('')}
                 </div>` : ''}`;
         } else {
@@ -866,6 +1150,14 @@ document.querySelectorAll('.pcard[data-project]').forEach(card => {
 });
 
 
+
+
+
+/* ────────────────────────────────────────────
+   JAARTAL FOOTER — altijd het huidige jaar
+   ──────────────────────────────────────────── */
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 
 /* ────────────────────────────────────────────
